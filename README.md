@@ -13,4 +13,5 @@ python -m uvicorn main:app --reload
 Tehtävälista:
 Kirjautuminen käyttäjille.
 Admin paneeli jotta voi hallita RTP.
+pyöräytysten mukaan myös RTP manipulaatiota
 
