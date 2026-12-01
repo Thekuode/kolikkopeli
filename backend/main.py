@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from db.seed import seed
-from routers import roll
+from routers import balance, roll
 
 
 @asynccontextmanager
@@ -24,6 +24,7 @@ app.add_middleware(
 )
 
 app.include_router(roll.router, prefix="/api")
+app.include_router(balance.router, prefix="/api")
 
 
 @app.get("/")

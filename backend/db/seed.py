@@ -7,7 +7,7 @@ def seed() -> None:
     db = SessionLocal()
     try:
         if not db.query(User).filter_by(name="player1").first():
-            db.add(User(name="player1", balance=100.0, deposit_count=1))
+            db.add(User(name="player1", balance=100.0, deposit_count=0))
 
         game = db.query(Game).filter_by(name="classic").first()
         if not game:
