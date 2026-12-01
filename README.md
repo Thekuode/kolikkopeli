@@ -10,9 +10,9 @@ pip install -r requirements.txt
 python -m uvicorn main:app --reload
 ```
 
-Tehtävälista:
-Kirjautuminen käyttäjille.
-Admin paneeli jotta voi hallita RTP.
-pyöräytysten mukaan myös RTP manipulaatiota
-testien teko ja pipeline
+## Tehtävälista
+- [ ] Kirjautuminen käyttäjille
+- [ ] Admin-paneeli, jotta RTP:tä voi hallita
+- [ ] RTP-manipulaatio myös pyöräytysten mukaan
+- [ ] Testien teko ja pipeline
 
