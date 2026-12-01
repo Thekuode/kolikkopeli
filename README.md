@@ -14,4 +14,5 @@ Tehtävälista:
 Kirjautuminen käyttäjille.
 Admin paneeli jotta voi hallita RTP.
 pyöräytysten mukaan myös RTP manipulaatiota
+testien teko ja pipeline
 
