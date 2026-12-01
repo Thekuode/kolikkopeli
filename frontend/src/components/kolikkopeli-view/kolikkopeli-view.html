@@ -1,9 +1,41 @@
 <section class="kolikkopeli">
   <h1>Kolikkopeli</h1>
 
-  <button type="button" (click)="spin()" [disabled]="loading()">
-    {{ loading() ? 'Pyörii…' : 'Pyöräytä' }}
-  </button>
+  <div class="reels" aria-live="polite">
+    @for (symbol of reels(); track $index) {
+      <div class="reel">{{ symbol }}</div>
+    }
+  </div>
+
+  <div class="controls">
+    <button type="button" (click)="spin()" [disabled]="loading()">
+      {{ loading() ? 'Pyörii…' : 'Pyöräytä' }}
+    </button>
+    <p class="balance">
+      Saldo:
+      @if (balance() !== null) {
+        {{ balance() }}
+      } @else {
+        —
+      }
+    </p>
+    <label class="deposit">
+      lisää
+      <input
+        type="number"
+        step="any"
+        min="0"
+        inputmode="decimal"
+        [value]="depositAmount()"
+        (input)="onDepositInput($event)"
+        (keydown.enter)="deposit()"
+        [disabled]="depositing()"
+      />
+    </label>
+    <button type="button" (click)="deposit()" [disabled]="depositing()">
+      {{ depositing() ? 'Lisätään…' : 'Lisää' }}
+    </button>
+  </div>
 
   @if (error()) {
     <p class="error">{{ error() }}</p>
@@ -11,7 +43,6 @@
 
   @if (result(); as r) {
     <div class="tulos">
-      <p class="reels">{{ r.reels.join(' | ') }}</p>
       <p>{{ r.win ? 'Voitto!' : 'Ei voittoa' }}</p>
       <dl>
         <dt>Käyttäjä</dt>
@@ -22,8 +53,6 @@
         <dd>{{ r.payout }}</dd>
         <dt>Netto</dt>
         <dd>{{ r.net }}</dd>
-        <dt>Saldo</dt>
-        <dd>{{ r.balance }}</dd>
       </dl>
     </div>
   }
