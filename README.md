@@ -9,3 +9,8 @@ python -m venv .venv
 pip install -r requirements.txt
 python -m uvicorn main:app --reload
 ```
+
+Tehtävälista:
+Kirjautuminen käyttäjille.
+Admin paneeli jotta voi hallita RTP.
+
