@@ -1,5 +1,5 @@
 from pathlib import Path
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 DB_PATH = Path(__file__).resolve().parent.parent / "kolikkopeli.db"
@@ -25,3 +25,18 @@ def get_db():
 def init_db() -> None:
     from db import models  # noqa: F401 — rekisteröi mallit
     Base.metadata.create_all(bind=engine)
+    _ensure_spin_count()
+
+
+def _ensure_spin_count() -> None:
+    """Vanha sqlite-tiedosto ei saa uutta saraketta pelkällä create_allilla."""
+    with engine.begin() as conn:
+        columns = {
+            row[1] for row in conn.execute(text("PRAGMA table_info(users)")).fetchall()
+        }
+        if "spin_count" not in columns:
+            conn.execute(
+                text(
+                    "ALTER TABLE users ADD COLUMN spin_count INTEGER NOT NULL DEFAULT 0"
+                )
+            )

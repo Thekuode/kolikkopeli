@@ -35,6 +35,7 @@ def deposit(
 
     user.balance = user.balance + body.amount
     user.deposit_count = user.deposit_count + 1
+    
     db.commit()
     db.refresh(user)
 

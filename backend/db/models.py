@@ -10,6 +10,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String, unique=True)
     balance: Mapped[float] = mapped_column(Float, default=0)
     deposit_count: Mapped[int] = mapped_column(Integer, default=0)
+    spin_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 class Game(Base):
