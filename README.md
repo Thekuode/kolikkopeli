@@ -10,6 +10,13 @@ pip install -r requirements.txt
 python -m uvicorn main:app --reload
 ```
 
+## Käynnistys (frontend)
+```powershell
+cd frontend
+npm install
+npm start
+```
+
 ## Tehtävälista
 - [ ] Kirjautuminen käyttäjille
 - [ ] Admin-paneeli, jotta RTP:tä voi hallita
