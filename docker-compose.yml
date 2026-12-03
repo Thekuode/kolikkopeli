@@ -1,0 +1,13 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DB_PATH: /data/kolikkopeli.db
+    volumes:
+      - kolikkopeli-db:/data
+    restart: unless-stopped
+
+volumes:
+  kolikkopeli-db:
