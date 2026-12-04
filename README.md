@@ -29,6 +29,11 @@ docker exec -it kolikkopeli-postgres psql -U kolikkopeli -d kolikkopeli
 
 `psql`-kehotteessa taulut näkyvät komennolla `\dt`.
 
+Projektin juuresta. Tämä poistaa kontin ja kaiken siihen tallennetun datan.
+```powershell
+docker compose down -v
+```
+
 ## Käynnistys (backend)
 
 ```powershell
