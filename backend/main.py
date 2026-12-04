@@ -1,19 +1,21 @@
-from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
 
-from db.seed import seed
 from routers import balance, roll
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    seed()
-    yield
+app = FastAPI(title="Kolikkopeli API")
 
 
-app = FastAPI(title="Kolikkopeli API", lifespan=lifespan)
+@app.exception_handler(OperationalError)
+@app.exception_handler(DatabaseTimeoutError)
+def database_unavailable(
+    _request: Request, _exc: OperationalError | DatabaseTimeoutError
+):
+    return JSONResponse(status_code=503, content={"detail": "Yhteyttä ei saatu"})
 
 app.add_middleware(
     CORSMiddleware,

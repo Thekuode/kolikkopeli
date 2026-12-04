@@ -5,10 +5,15 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+psycopg://kolikkopeli:kolikkopeli@localhost:5432/kolikkopeli",
+    "postgresql+psycopg://kolikkopeli:kolikkopeli@127.0.0.1:5432/kolikkopeli",
 )
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True,
+    pool_timeout=3,
+    connect_args={"connect_timeout": 3},
+)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 

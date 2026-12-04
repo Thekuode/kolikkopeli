@@ -11,7 +11,7 @@
       "console": "integratedTerminal",
       "justMyCode": true,
       "env": {
-        "DATABASE_URL": "postgresql+psycopg://kolikkopeli:kolikkopeli@localhost:5432/kolikkopeli"
+        "DATABASE_URL": "postgresql+psycopg://kolikkopeli:kolikkopeli@127.0.0.1:5432/kolikkopeli"
       }
     }
   ]

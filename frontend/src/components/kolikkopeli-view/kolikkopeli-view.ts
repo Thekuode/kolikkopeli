@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout, TimeoutError } from 'rxjs';
 
 export interface RollResult {
   user: string;
@@ -25,6 +25,7 @@ interface BalanceResponse {
 export class KolikkopeliView implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly apiBase = 'http://localhost:8000/api';
+  private readonly requestTimeoutMs = 8000;
 
   readonly result = signal<RollResult | null>(null);
   readonly reels = signal<string[]>(['—', '—', '—']);
@@ -46,11 +47,16 @@ export class KolikkopeliView implements OnInit {
   async loadBalance(): Promise<void> {
     try {
       const data = await firstValueFrom(
-        this.http.get<BalanceResponse>(`${this.apiBase}/balance`),
+        this.http
+          .get<BalanceResponse>(`${this.apiBase}/balance`)
+          .pipe(timeout(this.requestTimeoutMs)),
       );
       this.balance.set(data.balance);
-    } catch {
+    } catch (err) {
       this.balance.set(null);
+      if (this.isUnreachable(err)) {
+        this.error.set('Yhteyttä ei saatu');
+      }
     }
   }
 
@@ -66,17 +72,14 @@ export class KolikkopeliView implements OnInit {
 
     try {
       const data = await firstValueFrom(
-        this.http.post<BalanceResponse>(`${this.apiBase}/deposit`, { amount }),
+        this.http
+          .post<BalanceResponse>(`${this.apiBase}/deposit`, { amount })
+          .pipe(timeout(this.requestTimeoutMs)),
       );
       this.balance.set(data.balance);
       this.depositAmount.set('');
     } catch (err) {
-      const httpErr = err as HttpErrorResponse;
-      const detail =
-        typeof httpErr.error?.detail === 'string'
-          ? httpErr.error.detail
-          : 'Talletus epäonnistui';
-      this.error.set(detail);
+      this.error.set(this.messageFrom(err, 'Talletus epäonnistui'));
     } finally {
       this.depositing.set(false);
     }
@@ -88,20 +91,35 @@ export class KolikkopeliView implements OnInit {
 
     try {
       const data = await firstValueFrom(
-        this.http.get<RollResult>(`${this.apiBase}/roll`),
+        this.http
+          .get<RollResult>(`${this.apiBase}/roll`)
+          .pipe(timeout(this.requestTimeoutMs)),
       );
       this.result.set(data);
       this.reels.set(data.reels);
       this.balance.set(data.balance);
     } catch (err) {
-      const httpErr = err as HttpErrorResponse;
-      const detail =
-        typeof httpErr.error?.detail === 'string'
-          ? httpErr.error.detail
-          : 'Pyöräytys epäonnistui';
-      this.error.set(detail);
+      this.error.set(this.messageFrom(err, 'Pyöräytys epäonnistui'));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private messageFrom(err: unknown, fallback: string): string {
+    if (this.isUnreachable(err)) {
+      return 'Yhteyttä ei saatu';
+    }
+    const httpErr = err as HttpErrorResponse;
+    return typeof httpErr.error?.detail === 'string'
+      ? httpErr.error.detail
+      : fallback;
+  }
+
+  private isUnreachable(err: unknown): boolean {
+    return (
+      err instanceof TimeoutError ||
+      (err instanceof HttpErrorResponse &&
+        (err.status === 0 || err.status === 503))
+    );
   }
 }
