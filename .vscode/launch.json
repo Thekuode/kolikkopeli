@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Alusta tietokanta",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "db.seed",
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/.venv/Scripts/python.exe",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "DATABASE_URL": "postgresql+psycopg://kolikkopeli:kolikkopeli@localhost:5432/kolikkopeli"
+      }
+    }
+  ]
+}

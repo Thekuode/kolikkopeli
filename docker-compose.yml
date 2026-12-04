@@ -1,13 +1,32 @@
 services:
+  postgres:
+    image: postgres:17
+    container_name: kolikkopeli-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kolikkopeli}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kolikkopeli}
+      POSTGRES_DB: ${POSTGRES_DB:-kolikkopeli}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - kolikkopeli-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   backend:
     build: ./backend
     ports:
       - "8000:8000"
     environment:
-      DB_PATH: /data/kolikkopeli.db
-    volumes:
-      - kolikkopeli-db:/data
+      DATABASE_URL: postgresql+psycopg://kolikkopeli:kolikkopeli@postgres:5432/kolikkopeli
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
-  kolikkopeli-db:
+  kolikkopeli-pgdata:

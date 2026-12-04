@@ -69,4 +69,6 @@ class RollService:
             "net": payout - self.bet,
             "win": payout > 0,
             "balance": self.user.balance,
+            "deposit_count": self.user.deposit_count,
+            "spin_count": self.user.spin_count,
         }

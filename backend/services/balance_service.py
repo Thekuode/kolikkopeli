@@ -21,5 +21,4 @@ class BalanceService:
         )
 
     def record_spin(self) -> None:
-        if self.user.deposit_count >= 1:
-            self.user.spin_count += 1
+        self.user.spin_count += 1

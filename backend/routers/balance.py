@@ -33,8 +33,11 @@ def deposit(
     if not user:
         raise HTTPException(status_code=404, detail=f"User '{user_name}' not found")
 
+    first_deposit = user.deposit_count == 0
     user.balance = user.balance + body.amount
     user.deposit_count = user.deposit_count + 1
+    if first_deposit:
+        user.spin_count = 0
     
     db.commit()
     db.refresh(user)
